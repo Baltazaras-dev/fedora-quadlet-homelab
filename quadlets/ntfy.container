@@ -1,0 +1,34 @@
+[Unit]
+Description=Self-Hosted Ntfy Push Notification Server
+After=network-online.target
+
+[Container]
+Image=docker.io/binwiederhier/ntfy:latest
+Exec=serve
+Network=dev-net
+PublishPort=127.0.0.1:8088:80
+Volume=%h/.local/share/ntfy/cache:/var/cache/ntfy:Z
+Volume=%h/.local/share/ntfy/auth:/var/lib/ntfy:Z
+
+EnvironmentFile=%h/.config/containers/systemd/homelab.env
+Environment=NTFY_CACHE_FILE=/var/cache/ntfy/cache.db
+Environment=NTFY_AUTH_FILE=/var/lib/ntfy/user.db
+Environment=NTFY_AUTH_DEFAULT_ACCESS=deny-all
+Environment=NTFY_ENABLE_LOGIN=true
+Environment=NTFY_BEHIND_PROXY=true
+
+HealthCmd=wget -q --tries=1 -O - http://127.0.0.1:80/v1/health || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Workstation RAPL & NVML Energy Telemetry Collector
+After=mariadb.service
+Requires=mariadb.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/power-tracker
+Restart=always
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

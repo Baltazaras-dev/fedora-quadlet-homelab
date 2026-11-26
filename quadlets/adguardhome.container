@@ -1,0 +1,22 @@
+[Unit]
+Description=AdGuard Home Local DNS & Ad-Blocker
+After=network-online.target
+
+[Container]
+Image=docker.io/adguard/adguardhome:latest
+Network=dev-net
+PublishPort=127.0.0.1:53:53/udp
+PublishPort=127.0.0.1:53:53/tcp
+Volume=%h/.local/share/adguardhome/work:/opt/adguardhome/work:Z
+Volume=%h/.local/share/adguardhome/conf:/opt/adguardhome/conf:Z
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

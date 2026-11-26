@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-audit-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lint and test dependencies
+        run: pip install ruff pytest
+      - name: Run zero-leak PII & secret audit
+        run: python3 scripts/audit_leaks.py .
+      - name: Run ShellCheck on all shell scripts
+        run: shellcheck -S warning telemetry/power-tracker.sh scripts/install-homelab.sh
+      - name: Run Ruff linter
+        run: ruff check aiops-mcp sentinel scripts
+      - name: Run Pytest unit test suite
+        run: pytest -q aiops-mcp/tests

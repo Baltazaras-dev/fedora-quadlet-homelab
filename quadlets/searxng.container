@@ -1,0 +1,20 @@
+[Unit]
+Description=SearXNG Private Metasearch Engine
+After=network-online.target
+
+[Container]
+Image=docker.io/searxng/searxng:latest
+Network=dev-net
+PublishPort=127.0.0.1:8083:8080
+Volume=%h/.local/share/searxng:/etc/searxng:Z
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=768M
+
+[Install]
+WantedBy=default.target

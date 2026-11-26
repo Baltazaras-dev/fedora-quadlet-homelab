@@ -1,0 +1,27 @@
+[Unit]
+Description=Continuwuity Self-Hosted Matrix Homeserver (Optional)
+After=network-online.target
+
+[Container]
+Image=forgejo.ellis.link/continuwuation/continuwuity:latest
+Network=dev-net
+PublishPort=127.0.0.1:8008:8008
+Volume=%h/.local/share/matrix/db:/var/lib/continuwuity:Z
+
+Environment=CONDUWUIT_SERVER_NAME=chat.localhost
+Environment=CONDUWUIT_ADDRESS=0.0.0.0
+Environment=CONDUWUIT_PORT=8008
+Environment=CONDUWUIT_DATABASE_PATH=/var/lib/continuwuity
+Environment=CONDUWUIT_ALLOW_REGISTRATION=false
+Environment=CONDUWUIT_ALLOW_FEDERATION=false
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,36 @@
+[Unit]
+Description=Grafana OSS Telemetry & Observability Dashboard
+After=network-online.target mariadb.service
+Wants=mariadb.service
+
+[Container]
+Image=docker.io/grafana/grafana-oss:latest
+Network=dev-net
+PublishPort=127.0.0.1:3001:3000
+Volume=grafana_data:/var/lib/grafana
+Volume=%h/.local/share/grafana/provisioning:/etc/grafana/provisioning:ro,Z
+
+# Server & Reverse Proxy Integration
+Environment=GF_SERVER_DOMAIN=grafana.localhost
+Environment=GF_SERVER_ROOT_URL=https://grafana.localhost
+
+# Privacy & Zero-Telemetry Hardening
+Environment=GF_ANALYTICS_REPORTING_ENABLED=false
+Environment=GF_ANALYTICS_CHECK_FOR_UPDATES=false
+Environment=GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
+Environment=GF_NEWS_NEWS_FEED_ENABLED=false
+
+# Credentials loaded from chmod 600 environment file
+EnvironmentFile=%h/.config/containers/systemd/homelab.env
+Environment=GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/json/power-telemetry.json
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=768M
+
+[Install]
+WantedBy=default.target

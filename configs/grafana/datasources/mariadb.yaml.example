@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  - name: MariaDB Power Telemetry
+    type: mysql
+    uid: mariadb-power-telemetry
+    access: proxy
+    url: systemd-mariadb:3306
+    user: telemetry
+    isDefault: true
+    editable: false
+    jsonData:
+      database: power_telemetry
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: CHANGE_ME_STRONG_DB_PASSWORD

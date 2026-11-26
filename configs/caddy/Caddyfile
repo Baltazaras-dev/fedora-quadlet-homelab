@@ -1,0 +1,77 @@
+# ==============================================================================
+# Caddyfile: Rootless HTTPS Reverse Proxy for Podman Quadlet Homelab
+# ==============================================================================
+{
+	# Issue TLS 1.3 certificates via Caddy's internal PKI Root CA
+	local_certs
+}
+
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "no-referrer"
+	}
+}
+
+# 1. Homepage Operations Portal -> https://hub.localhost
+hub.localhost {
+	import security_headers
+	reverse_proxy systemd-homepage:3000 {
+		header_up Host hub.localhost
+	}
+}
+
+# 2. SearXNG Private Metasearch -> https://search.localhost
+search.localhost {
+	import security_headers
+	reverse_proxy systemd-searxng:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+# 3. Grafana Telemetry & Power Dashboard -> https://grafana.localhost
+grafana.localhost {
+	import security_headers
+	reverse_proxy systemd-grafana:3000
+}
+
+# 4. Fedora Cockpit Host Console -> https://cockpit.localhost
+cockpit.localhost {
+	reverse_proxy https://host.containers.internal:9090 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+		header_up Host {hostport}
+		header_up Origin https://{hostport}
+	}
+}
+
+# 5. AdGuard Home Local DNS & Ad-Blocker -> https://dns.localhost
+dns.localhost {
+	import security_headers
+	reverse_proxy systemd-adguardhome:80
+}
+
+# 6. Ntfy Self-Hosted Push Alerts -> https://ntfy.localhost
+ntfy.localhost {
+	import security_headers
+	reverse_proxy systemd-ntfy:80
+}
+
+# Optional: Self-Hosted Matrix Chat (Continuwuity + Cinny) -> https://chat.localhost
+# Uncomment after enabling quadlets/optional/matrix.container & cinny.container:
+# chat.localhost {
+# 	import security_headers
+# 	handle /.well-known/matrix/client {
+# 		header Content-Type "application/json"
+# 		header Access-Control-Allow-Origin "*"
+# 		respond `{"m.homeserver":{"base_url":"https://chat.localhost"}}` 200
+# 	}
+# 	handle /_matrix/* {
+# 		reverse_proxy systemd-matrix:8008
+# 	}
+# 	handle {
+# 		reverse_proxy systemd-cinny:80
+# 	}
+# }

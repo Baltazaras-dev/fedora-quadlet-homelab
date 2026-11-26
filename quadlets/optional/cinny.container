@@ -1,0 +1,19 @@
+[Unit]
+Description=Cinny Self-Hosted Matrix Web Client (Optional)
+After=network-online.target matrix.service
+Wants=matrix.service
+
+[Container]
+Image=ghcr.io/cinnyapp/cinny:latest
+Network=dev-net
+
+AutoUpdate=registry
+
+[Service]
+Restart=always
+RestartSec=3s
+TimeoutStartSec=300
+MemoryMax=128M
+
+[Install]
+WantedBy=default.target

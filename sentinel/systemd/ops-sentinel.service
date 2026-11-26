@@ -1,0 +1,7 @@
+[Unit]
+Description=Self-Healing Podman Quadlet & Systemd Watchdog Sweep
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/bin/ops-sentinel --json
