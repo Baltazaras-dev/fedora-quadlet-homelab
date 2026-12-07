@@ -7,7 +7,7 @@ Image=docker.io/library/mariadb:lts
 PublishPort=127.0.0.1:3306:3306
 EnvironmentFile=%h/.config/containers/systemd/homelab.env
 Volume=mariadb_data:/var/lib/mysql
-Network=dev-net
+Network=dev-net.network
 
 AutoUpdate=registry
 

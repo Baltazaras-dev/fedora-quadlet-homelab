@@ -5,7 +5,7 @@ After=network-online.target mariadb.service
 [Container]
 Image=docker.io/binwiederhier/ntfy:latest
 Exec=serve
-Network=dev-net
+Network=dev-net.network
 PublishPort=127.0.0.1:8088:80
 Volume=%h/.local/share/ntfy/cache:/var/cache/ntfy:Z
 Volume=%h/.local/share/ntfy/auth:/var/lib/ntfy:Z

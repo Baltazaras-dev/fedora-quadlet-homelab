@@ -4,7 +4,7 @@ After=network-online.target caddy.service
 
 [Container]
 Image=docker.io/searxng/searxng:latest
-Network=dev-net
+Network=dev-net.network
 PublishPort=127.0.0.1:8083:8080
 Volume=%h/.local/share/searxng:/etc/searxng:Z
 

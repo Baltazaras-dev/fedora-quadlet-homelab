@@ -5,7 +5,7 @@ Wants=mariadb.service
 
 [Container]
 Image=docker.io/grafana/grafana-oss:latest
-Network=dev-net
+Network=dev-net.network
 PublishPort=127.0.0.1:3001:3000
 Volume=grafana_data:/var/lib/grafana
 Volume=%h/.local/share/grafana/provisioning:/etc/grafana/provisioning:ro,Z

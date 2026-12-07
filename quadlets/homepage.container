@@ -1,10 +1,11 @@
 [Unit]
 Description=Homepage Local Dashboard
-After=network-online.target caddy.service
+After=network-online.target caddy.service podman.socket
+Requires=podman.socket
 
 [Container]
 Image=ghcr.io/gethomepage/homepage:latest
-Network=dev-net
+Network=dev-net.network
 PublishPort=127.0.0.1:8084:3000
 Volume=%h/.local/share/homepage/config:/app/config:Z
 Volume=%t/podman/podman.sock:/var/run/podman.sock:z

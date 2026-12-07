@@ -53,9 +53,14 @@ cockpit.localhost {
 }
 
 # 5. AdGuard Home Local DNS & Ad-Blocker -> https://dns.localhost
+# Falls back to :3000 on first-boot setup wizard, then serves :80 once configured.
 dns.localhost {
 	import security_headers
-	reverse_proxy systemd-adguardhome:80
+	reverse_proxy systemd-adguardhome:80 systemd-adguardhome:3000 {
+		lb_policy first
+		fail_duration 10s
+		lb_try_duration 2s
+	}
 }
 
 # 6. Ntfy Self-Hosted Push Alerts -> https://ntfy.localhost

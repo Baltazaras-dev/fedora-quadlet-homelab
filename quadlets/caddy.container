@@ -4,7 +4,7 @@ After=network-online.target mariadb.service
 
 [Container]
 Image=docker.io/library/caddy:2-alpine
-Network=dev-net
+Network=dev-net.network
 PublishPort=80:80
 PublishPort=443:443
 Volume=%h/.local/share/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,Z

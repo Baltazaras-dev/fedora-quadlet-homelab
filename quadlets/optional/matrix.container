@@ -4,7 +4,7 @@ After=network-online.target mariadb.service
 
 [Container]
 Image=forgejo.ellis.link/continuwuation/continuwuity:latest
-Network=dev-net
+Network=dev-net.network
 PublishPort=127.0.0.1:8008:8008
 Volume=%h/.local/share/matrix/db:/var/lib/continuwuity:Z
 

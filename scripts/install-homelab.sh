@@ -100,32 +100,36 @@ if [[ ! -f "${ENV_FILE}" ]]; then
         root_pw="$(gen_secret)"
         db_pw="$(gen_secret)"
         gf_pw="$(gen_secret)"
-        umask 077
-        printf '%s\n' \
-            "MARIADB_ROOT_PASSWORD=${root_pw}" \
-            "MARIADB_DATABASE=power_telemetry" \
-            "MARIADB_USER=telemetry" \
-            "MARIADB_PASSWORD=${db_pw}" \
-            "GF_SECURITY_ADMIN_USER=admin" \
-            "GF_SECURITY_ADMIN_PASSWORD=${gf_pw}" \
-            "NTFY_BASE_URL=https://ntfy.localhost" \
-            > "${ENV_FILE}"
-        chmod 0600 "${ENV_FILE}"
+        (
+            umask 077
+            printf '%s\n' \
+                "MARIADB_ROOT_PASSWORD=${root_pw}" \
+                "MARIADB_DATABASE=power_telemetry" \
+                "MARIADB_USER=telemetry" \
+                "MARIADB_PASSWORD=${db_pw}" \
+                "GF_SECURITY_ADMIN_USER=admin" \
+                "GF_SECURITY_ADMIN_PASSWORD=${gf_pw}" \
+                "NTFY_BASE_URL=https://ntfy.localhost" \
+                > "${ENV_FILE}"
+            chmod 0600 "${ENV_FILE}"
 
-        printf '%s\n' \
-            "[client]" \
-            "host=127.0.0.1" \
-            "port=3306" \
-            "user=telemetry" \
-            "password=${db_pw}" \
-            "database=power_telemetry" \
-            > "${PT_CNF}"
-        chmod 0600 "${PT_CNF}"
+            printf '%s\n' \
+                "[client]" \
+                "host=127.0.0.1" \
+                "port=3306" \
+                "user=telemetry" \
+                "password=${db_pw}" \
+                "database=power_telemetry" \
+                > "${PT_CNF}"
+            chmod 0600 "${PT_CNF}"
+        )
 
+        # Grafana runs as subordinate container UID 472 inside rootless Podman;
+        # keep file readable by container UID (home dir itself is 0700).
         sed "s|CHANGE_ME_STRONG_DB_PASSWORD|${db_pw}|g" \
             "${REPO_ROOT}/configs/grafana/datasources/mariadb.yaml.example" \
             > "${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
-        chmod 0600 "${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
+        chmod 0644 "${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
         echo "INFO: Generated new 0600 credentials at ${ENV_FILE} and ${PT_CNF}"
     fi
 else
@@ -156,11 +160,21 @@ run_step install -m 0755 "${REPO_ROOT}/sentinel/ops_sentinel.py" "${BIN_DIR}/ops
 run_step cp "${REPO_ROOT}/sentinel/systemd/ops-sentinel.service" "${USER_UNIT_DIR}/"
 run_step cp "${REPO_ROOT}/sentinel/systemd/ops-sentinel.timer" "${USER_UNIT_DIR}/"
 
-# 5. Reload systemd user generator
+# 5. Reload systemd user generator & ensure rootless podman.socket is active
 if command -v systemctl >/dev/null 2>&1; then
     run_step systemctl --user daemon-reload
+    run_step systemctl --user enable --now podman.socket || true
+    START_UNITS="mariadb.service caddy.service grafana.service homepage.service adguardhome.service searxng.service ntfy.service"
+    if [[ "${WITH_MATRIX}" -eq 1 ]]; then
+        START_UNITS="${START_UNITS} matrix.service cinny.service"
+    fi
     echo "INFO: Quadlets installed. Start core services with:"
-    echo "      systemctl --user start mariadb.service caddy.service grafana.service homepage.service adguardhome.service searxng.service ntfy.service"
-    echo "      mariadb --defaults-extra-file=${PT_CNF} < ${PT_DIR}/schema.sql"
+    echo "      systemctl --user start ${START_UNITS}"
+    if command -v mariadb >/dev/null 2>&1; then
+        echo "      mariadb --defaults-extra-file=${PT_CNF} < ${PT_DIR}/schema.sql"
+    else
+        echo "      # Install host 'mariadb' client (for power-tracker.sh) or import via container:"
+        echo "      podman exec -i systemd-mariadb mariadb -u root -p\"\$(grep ^MARIADB_ROOT_PASSWORD= ${ENV_FILE} | cut -d= -f2-)\" power_telemetry < ${PT_DIR}/schema.sql"
+    fi
     echo "      systemctl --user enable --now power-tracker.service ops-sentinel.timer"
 fi
