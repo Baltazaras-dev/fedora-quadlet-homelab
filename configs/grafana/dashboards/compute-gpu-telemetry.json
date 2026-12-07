@@ -515,6 +515,6 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "2. Homelab Host Compute, GPU & Thermal Deep-Dive",
-  "uid": "Homelab Host-compute",
+  "uid": "homelab-compute",
   "version": 1
 }

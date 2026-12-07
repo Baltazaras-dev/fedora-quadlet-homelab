@@ -552,6 +552,6 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "1. Homelab Host PC & Dual-Monitor Power Telemetry",
-  "uid": "Homelab Host-power",
+  "uid": "homelab-power",
   "version": 3
 }

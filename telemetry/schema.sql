@@ -6,7 +6,7 @@ USE power_telemetry;
 
 CREATE TABLE IF NOT EXISTS power_samples (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    sampled_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    sampled_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     interval_sec DECIMAL(6,2) NOT NULL,
     cpu_pkg_w DECIMAL(6,2) NOT NULL,
     cpu_core_w DECIMAL(6,2) NOT NULL,
@@ -16,7 +16,10 @@ CREATE TABLE IF NOT EXISTS power_samples (
     mon_dvi_w DECIMAL(5,2) NOT NULL DEFAULT 0.00,
     mon_hdmi_brt TINYINT UNSIGNED NOT NULL DEFAULT 100,
     mon_dvi_brt TINYINT UNSIGNED NOT NULL DEFAULT 100,
-    total_w DECIMAL(7,2) AS (cpu_pkg_w + gpu_w + base_overhead_w + mon_hdmi_w + mon_dvi_w) STORED,
+    monitors_w DECIMAL(7,2) GENERATED ALWAYS AS (mon_hdmi_w + mon_dvi_w) STORED,
+    pc_tower_w DECIMAL(7,2) GENERATED ALWAYS AS (cpu_pkg_w + gpu_w + base_overhead_w) STORED,
+    total_est_w DECIMAL(7,2) GENERATED ALWAYS AS (cpu_pkg_w + gpu_w + base_overhead_w + mon_hdmi_w + mon_dvi_w) STORED,
+    energy_wh DECIMAL(10,6) GENERATED ALWAYS AS ((cpu_pkg_w + gpu_w + base_overhead_w + mon_hdmi_w + mon_dvi_w) * (interval_sec / 3600.0)) STORED,
     cpu_temp_c DECIMAL(5,2) NOT NULL DEFAULT 0.00,
     gpu_temp_c DECIMAL(5,2) NOT NULL DEFAULT 0.00,
     nvme_temp_c DECIMAL(5,2) NOT NULL DEFAULT 0.00,
@@ -39,3 +42,34 @@ CREATE TABLE IF NOT EXISTS power_samples (
     PRIMARY KEY (id),
     KEY idx_sampled_at (sampled_at)
 ) ENGINE=InnoDB;
+
+CREATE OR REPLACE VIEW v_daily_power AS
+SELECT
+    DATE(sampled_at) AS day_date,
+    COUNT(*) AS sample_count,
+    ROUND(SUM(interval_sec) / 3600.0, 2) AS active_hours,
+    ROUND(AVG(cpu_pkg_w), 2) AS avg_cpu_w,
+    ROUND(AVG(gpu_w), 2) AS avg_gpu_w,
+    ROUND(AVG(monitors_w), 2) AS avg_monitors_w,
+    ROUND(AVG(pc_tower_w), 2) AS avg_pc_tower_w,
+    ROUND(AVG(total_est_w), 2) AS avg_total_w,
+    MAX(total_est_w) AS peak_total_w,
+    ROUND(SUM(energy_wh), 2) AS total_wh,
+    ROUND(SUM(energy_wh) / 1000.0, 4) AS total_kwh
+FROM power_samples
+GROUP BY DATE(sampled_at);
+
+CREATE OR REPLACE VIEW v_weekly_power AS
+SELECT
+    YEARWEEK(sampled_at, 3) AS iso_year_week,
+    MIN(DATE(sampled_at)) AS week_start,
+    MAX(DATE(sampled_at)) AS week_end,
+    COUNT(*) AS sample_count,
+    ROUND(SUM(interval_sec) / 3600.0, 2) AS active_hours,
+    ROUND(AVG(monitors_w), 2) AS avg_monitors_w,
+    ROUND(AVG(pc_tower_w), 2) AS avg_pc_tower_w,
+    ROUND(AVG(total_est_w), 2) AS avg_total_w,
+    MAX(total_est_w) AS peak_total_w,
+    ROUND(SUM(energy_wh) / 1000.0, 4) AS total_kwh
+FROM power_samples
+GROUP BY YEARWEEK(sampled_at, 3);
