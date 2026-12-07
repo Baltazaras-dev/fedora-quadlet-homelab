@@ -1,6 +1,6 @@
 [Unit]
 Description=SearXNG Private Metasearch Engine
-After=network-online.target
+After=network-online.target caddy.service
 
 [Container]
 Image=docker.io/searxng/searxng:latest

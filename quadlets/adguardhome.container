@@ -1,6 +1,6 @@
 [Unit]
 Description=AdGuard Home Local DNS & Ad-Blocker
-After=network-online.target
+After=network-online.target mariadb.service
 
 [Container]
 Image=docker.io/adguard/adguardhome:latest

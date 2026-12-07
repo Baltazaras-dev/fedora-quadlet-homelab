@@ -1,6 +1,6 @@
 [Unit]
 Description=Continuwuity Self-Hosted Matrix Homeserver (Optional)
-After=network-online.target
+After=network-online.target mariadb.service
 
 [Container]
 Image=forgejo.ellis.link/continuwuation/continuwuity:latest

@@ -1,6 +1,6 @@
 [Unit]
 Description=Self-Hosted Ntfy Push Notification Server
-After=network-online.target
+After=network-online.target mariadb.service
 
 [Container]
 Image=docker.io/binwiederhier/ntfy:latest
@@ -28,7 +28,7 @@ AutoUpdate=registry
 Restart=always
 RestartSec=3s
 TimeoutStartSec=300
-MemoryMax=256M
+MemoryMax=512M
 
 [Install]
 WantedBy=default.target

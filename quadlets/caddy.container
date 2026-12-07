@@ -1,6 +1,6 @@
 [Unit]
 Description=Caddy Local HTTPS Reverse Proxy
-After=network-online.target
+After=network-online.target mariadb.service
 
 [Container]
 Image=docker.io/library/caddy:2-alpine
@@ -17,7 +17,7 @@ AutoUpdate=registry
 Restart=always
 RestartSec=3s
 TimeoutStartSec=300
-MemoryMax=256M
+MemoryMax=512M
 
 [Install]
 WantedBy=default.target

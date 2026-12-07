@@ -1,6 +1,6 @@
 [Unit]
 Description=Homepage Local Dashboard
-After=network-online.target
+After=network-online.target caddy.service
 
 [Container]
 Image=ghcr.io/gethomepage/homepage:latest

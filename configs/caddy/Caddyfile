@@ -4,6 +4,8 @@
 {
 	# Issue TLS 1.3 certificates via Caddy's internal PKI Root CA
 	local_certs
+	# Optional host-specific global overrides (e.g. default_sni for WireGuard)
+	import /etc/caddy/global.d/*.caddy
 }
 
 (security_headers) {
@@ -17,8 +19,11 @@
 # 1. Homepage Operations Portal -> https://hub.localhost
 hub.localhost {
 	import security_headers
-	reverse_proxy systemd-homepage:3000 {
-		header_up Host hub.localhost
+	import /etc/caddy/hub.d/*.caddy
+	handle {
+		reverse_proxy systemd-homepage:3000 {
+			header_up Host hub.localhost
+		}
 	}
 }
 
@@ -75,3 +80,6 @@ ntfy.localhost {
 # 		reverse_proxy systemd-cinny:80
 # 	}
 # }
+
+# Optional untracked host routes (VPN, custom LAN targets, ACME domains, local apps)
+import /etc/caddy/conf.d/*.caddy
