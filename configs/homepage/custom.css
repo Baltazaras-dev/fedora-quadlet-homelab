@@ -1,0 +1,435 @@
+/* ==========================================================================
+   FEDORA // QUADLET HOMELAB — OBSIDIAN-QUARTZ CYBERPUNK LUXURY THEME
+   ========================================================================== */
+
+:root {
+  --hub-bg: #040712;
+  --hub-glass: rgba(8, 13, 26, 0.68);
+  --hub-glass-hover: rgba(12, 20, 38, 0.84);
+  --hub-glass-deep: rgba(5, 9, 20, 0.78);
+  --hub-border: rgba(148, 226, 255, 0.15);
+  --hub-border-hi: rgba(0, 229, 255, 0.50);
+  --hub-aura: #00e5ff;
+  --hub-aura-2: #ff006e;
+  --hub-violet: #a855f7;
+  --hub-green: #00ff9d;
+  --hub-text: #f1f7ff;
+  --hub-sub: #8ca8c7;
+  --hub-muted: #607894;
+  --hub-sans: "Inter", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --hub-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* 1. True Obsidian Backdrop & Vignette Depth (Override #page_wrapper slate bleed) */
+html,
+body {
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 229, 255, 0.30) var(--hub-bg);
+}
+
+html,
+body,
+#__next,
+#page_wrapper {
+  background-color: var(--hub-bg) !important;
+  background-image:
+    radial-gradient(1200px 680px at 12% 6%, rgba(0, 229, 255, 0.14), transparent 60%),
+    radial-gradient(960px 580px at 88% 10%, rgba(255, 0, 110, 0.12), transparent 58%),
+    radial-gradient(900px 620px at 50% 100%, rgba(168, 85, 247, 0.11), transparent 65%),
+    linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
+  background-attachment: fixed !important;
+  color: var(--hub-text) !important;
+  font-family: var(--hub-sans) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+#__next,
+#page_wrapper,
+#inner_wrapper,
+#page_wrapper > .overflow-y-auto {
+  position: relative !important;
+  inset: auto !important;
+  overflow: visible !important;
+  height: auto !important;
+}
+
+#page_wrapper {
+  min-height: 100vh !important;
+}
+
+#hub-ambient-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  opacity: 0.78 !important;
+}
+
+#page_wrapper,
+#inner_wrapper {
+  position: relative;
+  z-index: 2;
+}
+
+#inner_wrapper {
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 12px 24px 14px !important;
+}
+
+/* 2. Razor-Slim Top Search & Host Telemetry Ribbon */
+#information-widgets {
+  background: var(--hub-glass-deep) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid var(--hub-border) !important;
+  border-radius: 14px !important;
+  padding: 7px 16px !important;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px rgba(0, 0, 0, 0.44) !important;
+}
+
+#information-widgets * {
+  font-family: var(--hub-mono) !important;
+}
+
+input[type="text"],
+input[type="search"] {
+  background: rgba(11, 18, 34, 0.80) !important;
+  border: 1px solid rgba(148, 226, 255, 0.22) !important;
+  border-radius: 9999px !important;
+  color: var(--hub-text) !important;
+  padding: 5px 16px !important;
+  font-size: 0.82rem !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+input[type="text"]::placeholder,
+input[type="search"]::placeholder {
+  color: var(--hub-muted) !important;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus {
+  background: rgba(12, 22, 42, 0.94) !important;
+  border-color: var(--hub-aura) !important;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16), 0 0 18px rgba(0, 229, 255, 0.25) !important;
+  outline: none !important;
+}
+
+/* 3. Obsidian Hero Command Bar */
+#homelab-hero {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 0 12px 0 !important;
+  padding: 11px 16px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(125deg, rgba(9, 15, 32, 0.78) 0%, rgba(6, 11, 24, 0.72) 56%, rgba(22, 10, 34, 0.76) 100%) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  border: 1px solid rgba(148, 226, 255, 0.20) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 16px 38px rgba(0, 0, 0, 0.50),
+    0 0 34px rgba(0, 229, 255, 0.08) !important;
+}
+
+#homelab-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, transparent 0%, var(--hub-aura) 22%, var(--hub-violet) 55%, var(--hub-aura-2) 82%, transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hl-hero-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+
+.hl-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.hl-title {
+  font-family: var(--hub-mono) !important;
+  font-size: 0.70rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--hub-aura) !important;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.45) !important;
+}
+
+.hl-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-family: var(--hub-mono) !important;
+  font-size: 0.60rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(0, 255, 157, 0.12) !important;
+  border: 1px solid rgba(0, 255, 157, 0.38) !important;
+  color: #a7f3d0 !important;
+}
+
+.hl-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: var(--hub-green) !important;
+  box-shadow: 0 0 8px var(--hub-green) !important;
+}
+
+.hl-time-row {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 10px !important;
+}
+
+.hl-clock {
+  font-family: var(--hub-mono) !important;
+  font-size: 1.40rem !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 16px rgba(0, 229, 255, 0.32) !important;
+}
+
+.hl-date {
+  font-family: var(--hub-mono) !important;
+  font-size: 0.72rem !important;
+  color: var(--hub-sub) !important;
+}
+
+.hl-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex-wrap: wrap !important;
+}
+
+.hl-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+  font-family: var(--hub-mono) !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  padding: 6px 11px !important;
+  border-radius: 9px !important;
+  color: var(--hub-text) !important;
+  background: rgba(14, 23, 44, 0.78) !important;
+  border: 1px solid rgba(148, 226, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.hl-btn:hover {
+  transform: translateY(-1px) !important;
+  border-color: var(--hub-aura) !important;
+  background: rgba(0, 229, 255, 0.16) !important;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.28) !important;
+}
+
+.hl-btn-primary {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.24)) !important;
+  border-color: rgba(0, 229, 255, 0.50) !important;
+  color: #ffffff !important;
+}
+
+/* 4. Minimalist Section Headers (Glowing Dots, Zero Boxy Clutter) */
+.service-group,
+.bookmark-group {
+  margin-bottom: 10px !important;
+}
+
+.service-group-name,
+.bookmark-group-name {
+  font-family: var(--hub-mono) !important;
+  font-size: 0.70rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(186, 230, 253, 0.90) !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 0 4px 2px !important;
+  margin-bottom: 4px !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.service-group-name::before,
+.bookmark-group-name::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hub-aura);
+  box-shadow: 0 0 10px var(--hub-aura);
+  display: inline-block;
+}
+
+.bookmark-group-name::before {
+  background: var(--hub-violet);
+  box-shadow: 0 0 10px var(--hub-violet);
+}
+
+/* 5. Obsidian-Quartz Cards + Cursor Spotlight + Recessed Metric Tiles */
+.service-card,
+.bookmark {
+  position: relative !important;
+  background: var(--hub-glass) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid var(--hub-border) !important;
+  border-radius: 13px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 10px 26px rgba(0, 0, 0, 0.44) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease !important;
+  overflow: hidden !important;
+}
+
+.service-card::after,
+.bookmark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 229, 255, 0.18),
+    rgba(168, 85, 247, 0.07) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.service-card:hover::after,
+.bookmark:hover::after {
+  opacity: 1;
+}
+
+.service-card:hover,
+.bookmark:hover {
+  background: var(--hub-glass-hover) !important;
+  border-color: var(--hub-border-hi) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    0 0 24px rgba(0, 229, 255, 0.18) !important;
+  transform: translateY(-2px) !important;
+}
+
+.service-title {
+  padding: 8px 12px !important;
+}
+
+.service-name {
+  font-family: var(--hub-sans) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 0.90rem !important;
+}
+
+.service-description {
+  font-family: var(--hub-sans) !important;
+  color: var(--hub-sub) !important;
+  font-size: 0.74rem !important;
+}
+
+.service-block {
+  background: rgba(5, 9, 20, 0.68) !important;
+  border: 1px solid rgba(148, 226, 255, 0.10) !important;
+  border-radius: 8px !important;
+  padding: 4px 6px !important;
+  margin: 2px !important;
+}
+
+.service-block-value {
+  font-family: var(--hub-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #f1f7ff !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+}
+
+.service-block-label {
+  font-family: var(--hub-mono) !important;
+  color: var(--hub-muted) !important;
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+[title="running"],
+.bg-emerald-500,
+.bg-green-500 {
+  background-color: var(--hub-green) !important;
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.75) !important;
+}
+
+#bookmarks {
+  margin-top: 6px !important;
+}
+
+.bookmark {
+  border-radius: 11px !important;
+}
+
+.bookmark-name {
+  font-family: var(--hub-sans) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.82rem !important;
+}
+
+#footer {
+  display: none !important;
+}
+
+/* 6. Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(4, 7, 18, 0.9);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.65);
+}

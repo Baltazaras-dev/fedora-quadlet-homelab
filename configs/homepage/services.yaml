@@ -1,27 +1,40 @@
 ---
-- Observability & Infrastructure:
+- Core Services:
     - Grafana Telemetry:
+        icon: grafana.png
         href: https://grafana.localhost
         description: RAPL Power, Thermal & Host Observability
         server: my-podman
         container: systemd-grafana
     - AdGuard Home DNS:
+        icon: adguard-home.png
         href: https://dns.localhost
         description: Local DNS Sinkhole & DoH Resolver
         server: my-podman
         container: systemd-adguardhome
-    - Fedora Cockpit:
-        href: https://cockpit.localhost
-        description: Host Systemd & Storage Console
-    - Ntfy Alert Broker:
-        href: https://ntfy.localhost
-        description: Self-Hosted Push Notification Server
-        server: my-podman
-        container: systemd-ntfy
-
-- Privacy & Search:
     - SearXNG Search:
+        icon: searxng.png
         href: https://search.localhost
         description: Privacy-Preserving Self-Hosted Metasearch
         server: my-podman
         container: systemd-searxng
+
+- Infrastructure & Data:
+    - Caddy Ingress:
+        icon: caddy.png
+        href: https://hub.localhost
+        description: Rootless Internal-PKI TLS Reverse Proxy
+        server: my-podman
+        container: systemd-caddy
+    - MariaDB Telemetry:
+        icon: mariadb.png
+        href: https://grafana.localhost
+        description: Energy & Thermal Time-Series Store
+        server: my-podman
+        container: systemd-mariadb
+    - Ntfy Alert Broker:
+        icon: ntfy.png
+        href: https://ntfy.localhost
+        description: Self-Hosted Push Notification Server
+        server: my-podman
+        container: systemd-ntfy

@@ -1,0 +1,11 @@
+---
+- search:
+    provider: custom
+    url: https://search.localhost/search?q=
+    target: _blank
+    focus: true
+
+- resources:
+    cpu: true
+    memory: true
+    disk: /

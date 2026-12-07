@@ -147,7 +147,9 @@ if [[ "${WITH_MATRIX}" -eq 1 ]]; then
 fi
 
 run_step cp "${REPO_ROOT}/configs/caddy/Caddyfile" "${HOME}/.local/share/caddy/Caddyfile"
-run_step cp "${REPO_ROOT}/configs/homepage/services.yaml" "${HOME}/.local/share/homepage/config/services.yaml"
+for hp in "${REPO_ROOT}"/configs/homepage/*; do
+    [[ -f "${hp}" ]] && run_step install -m 0644 "${hp}" "${HOME}/.local/share/homepage/config/"
+done
 run_step cp "${REPO_ROOT}/configs/grafana/dashboards/provider.yaml" "${HOME}/.local/share/grafana/provisioning/dashboards/provider.yaml"
 for j in "${REPO_ROOT}"/configs/grafana/dashboards/*.json; do
     run_step cp "${j}" "${HOME}/.local/share/grafana/provisioning/dashboards/json/"

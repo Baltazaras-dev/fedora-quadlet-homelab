@@ -1,0 +1,24 @@
+---
+- Engineering:
+    - GitHub:
+        - abbr: GH
+          href: https://github.com/
+    - Podman Quadlets:
+        - abbr: PQ
+          href: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+
+- Host & Runtime:
+    - Fedora Cockpit:
+        - abbr: CK
+          href: https://cockpit.localhost
+    - Fedora Docs:
+        - abbr: FD
+          href: https://docs.fedoraproject.org/
+
+- Docs & Reference:
+    - Grafana Docs:
+        - abbr: GF
+          href: https://grafana.com/docs/
+    - Caddy Docs:
+        - abbr: CD
+          href: https://caddyserver.com/docs/

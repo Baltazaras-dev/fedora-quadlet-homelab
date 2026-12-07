@@ -1,0 +1,19 @@
+---
+title: "FEDORA // HOMELAB HUB"
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+showStats: true
+hideVersion: true
+disableCollapse: true
+maxGroupColumns: 3
+cardBlur: md
+
+layout:
+  Core Services:
+    style: row
+    columns: 3
+  Infrastructure & Data:
+    style: row
+    columns: 3
