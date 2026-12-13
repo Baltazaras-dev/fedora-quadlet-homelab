@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FEDORA // QUADLET HOMELAB — AMBIENT NEON CANVAS, HERO BAR & CARD SPOTLIGHT
+   FEDORA · QUADLET HOMELAB — AMBIENT EMBER CANVAS, HERO BAR & CARD SPOTLIGHT
    Zero external dependencies, 100% offline/local.
    ========================================================================== */
 
@@ -15,13 +15,14 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const palette = ["#00e5ff", "#a855f7", "#ff006e", "#00ff9d"];
-    const dots = Array.from({ length: 34 }, (_, i) => ({
+    const palette = ["#e5a94c", "#9d7cd8", "#6ec49c", "#7aa2c4"];
+    const dots = Array.from({ length: 30 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00025,
-      vy: (Math.random() - 0.5) * 0.00025,
-      r: 1.1 + (i % 3) * 0.6,
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: (Math.random() - 0.5) * 0.00018,
+      r: 0.9 + (i % 3) * 0.55,
+      a: 0.12 + (i % 4) * 0.04,
       c: palette[i % palette.length],
     }));
 
@@ -33,15 +34,17 @@
     window.addEventListener("resize", resize);
 
     function frame() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const d of dots) {
-        d.x = (d.x + d.vx + 1) % 1;
-        d.y = (d.y + d.vy + 1) % 1;
-        ctx.beginPath();
-        ctx.arc(d.x * canvas.width, d.y * canvas.height, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = d.c;
-        ctx.globalAlpha = 0.38;
-        ctx.fill();
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const d of dots) {
+          d.x = (d.x + d.vx + 1) % 1;
+          d.y = (d.y + d.vy + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(d.x * canvas.width, d.y * canvas.height, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.c;
+          ctx.globalAlpha = d.a;
+          ctx.fill();
+        }
       }
       requestAnimationFrame(frame);
     }
@@ -63,7 +66,7 @@
     hero.innerHTML = `
       <div class="hl-hero-left">
         <div class="hl-eyebrow">
-          <span class="hl-title">FEDORA // QUADLET HOMELAB HUB</span>
+          <span class="hl-title">FEDORA · HOMELAB HUB</span>
           <span class="hl-pill"><span class="hl-dot"></span>ROOTLESS · DEV-NET</span>
         </div>
         <div class="hl-time-row">
