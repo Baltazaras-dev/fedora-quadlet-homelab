@@ -80,3 +80,62 @@ def test_sentinel_circuit_breaker(tmp_path: Path) -> None:
         assert r3["circuit_open"] == ["caddy.service"]
         saved = json.loads(state_file.read_text(encoding="utf-8"))
         assert len(saved["restarts"]["caddy.service"]) == 2
+
+
+def test_power_telemetry_sql_columns(tmp_path: Path) -> None:
+    cnf_dir = tmp_path / ".config" / "power-tracker"
+    cnf_dir.mkdir(parents=True)
+    (cnf_dir / "client.cnf").write_text("[client]\n", encoding="utf-8")
+
+    captured_cmds: list[list[str]] = []
+
+    def fake_run_cmd(cmd: list[str], *, timeout: float = 8.0) -> tuple[int, str, str]:
+        captured_cmds.append(cmd)
+        return 0, "45.2\t120.5\t42.0\t38.5\t1.234", ""
+
+    with (
+        patch.object(ops_mcp_server.Path, "home", return_value=tmp_path),
+        patch.object(ops_mcp_server, "run_cmd", side_effect=fake_run_cmd),
+    ):
+        res = ops_mcp_server.handle_power_telemetry(hours=12)
+
+    assert res["ok"] is True
+    assert res["window_hours"] == 12
+    assert res["avg_watts"] == "45.2"
+    assert res["peak_watts"] == "120.5"
+    assert res["total_kwh"] == "1.234"
+    sql = captured_cmds[0][-1]
+    assert "total_est_w" in sql
+    assert "energy_wh" in sql
+    assert "total_w" not in sql
+
+
+def test_non_dict_json_rpc_payloads() -> None:
+    for invalid_req in ([], None):
+        resp = ops_mcp_server.handle_rpc_request(invalid_req)
+        assert resp is not None
+        assert resp["error"]["code"] == -32600
+
+    bad_params_resp = ops_mcp_server.handle_rpc_request(
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": []}
+    )
+    assert bad_params_resp is not None
+    assert bad_params_resp["id"] == 3
+    assert bad_params_resp["result"]["isError"] is True
+
+    with patch.object(
+        ops_mcp_server,
+        "handle_homelab_status",
+        return_value={"containers": [], "systemd_user_units": {}, "disk_free_gib": 10.0},
+    ):
+        bad_args_resp = ops_mcp_server.handle_rpc_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "homelab_status", "arguments": []},
+            }
+        )
+    assert bad_args_resp is not None
+    assert bad_args_resp["id"] == 4
+    assert bad_args_resp["result"]["isError"] is False

@@ -107,9 +107,9 @@ def handle_power_telemetry(hours: int = 24) -> dict[str, Any]:
         return {"ok": False, "error": f"Credential file not found at {cnf}"}
 
     sql = (
-        "SELECT ROUND(AVG(total_w),1), ROUND(MAX(total_w),1), "
+        "SELECT ROUND(AVG(total_est_w),1), ROUND(MAX(total_est_w),1), "
         "ROUND(AVG(cpu_temp_c),1), ROUND(AVG(gpu_temp_c),1), "
-        "ROUND(SUM(total_w * interval_sec) / 3600000.0, 3) "
+        "ROUND(SUM(energy_wh) / 1000.0, 3) "
         f"FROM power_samples WHERE sampled_at >= NOW() - INTERVAL {safe_hours} HOUR;"
     )
     rc, out, err = run_cmd(
@@ -319,11 +319,20 @@ def dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     raise KeyError(f"Unknown tool: {name}")
 
 
-def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
+def handle_rpc_request(req: Any) -> dict[str, Any] | None:
     """Process a single JSON-RPC 2.0 request dictionary."""
-    method = req.get("method", "")
+    if not isinstance(req, dict):
+        return {
+            "jsonrpc": "2.0",
+            "id": None,
+            "error": {"code": -32600, "message": "Invalid Request"},
+        }
+    raw_method = req.get("method", "")
+    method = raw_method if isinstance(raw_method, str) else ""
     req_id = req.get("id")
-    params = req.get("params") or {}
+    params = req.get("params")
+    if not isinstance(params, dict):
+        params = {}
 
     if method.startswith("notifications/"):
         return None
@@ -341,7 +350,9 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
         tool_name = str(params.get("name", ""))
-        tool_args = params.get("arguments") or {}
+        tool_args = params.get("arguments")
+        if not isinstance(tool_args, dict):
+            tool_args = {}
         try:
             payload = dispatch_tool(tool_name, tool_args)
             return {

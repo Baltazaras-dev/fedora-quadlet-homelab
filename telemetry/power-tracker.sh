@@ -22,7 +22,7 @@ fi
 
 # Auto-discover primary default-route network interface (override via NET_IFACE)
 if [[ -z "${NET_IFACE:-}" ]]; then
-    NET_IFACE="$(ip route show default 2>/dev/null | awk 'NR==1 {print $5}' || true)"
+    NET_IFACE="$(ip route show default 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1); exit}}' || true)"
 fi
 readonly NET_IFACE="${NET_IFACE:-lo}"
 

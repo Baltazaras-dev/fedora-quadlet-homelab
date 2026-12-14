@@ -71,6 +71,7 @@ BIN_DIR="${HOME}/.local/bin"
 ENV_FILE="${QUADLET_DIR}/homelab.env"
 PT_DIR="${HOME}/.config/power-tracker"
 PT_CNF="${PT_DIR}/client.cnf"
+GF_DS="${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
 
 # 2. Provision directory layout
 run_step mkdir -p \
@@ -92,10 +93,11 @@ if [[ "${WITH_MATRIX}" -eq 1 ]]; then
     run_step mkdir -p "${HOME}/.local/share/matrix/db"
 fi
 
-# 3. Generate 0600 secrets once (idempotent — never overwrites existing secrets)
+# 3. Generate 0600 secrets once (idempotent — never overwrites existing files)
+db_pw=""
 if [[ ! -f "${ENV_FILE}" ]]; then
     if [[ "${DRY_RUN}" -eq 1 ]]; then
-        echo "[dry-run] generate 0600 ${ENV_FILE} and ${PT_CNF} + Grafana mariadb.yaml"
+        echo "[dry-run] generate 0600 ${ENV_FILE}"
     else
         root_pw="$(gen_secret)"
         db_pw="$(gen_secret)"
@@ -112,7 +114,26 @@ if [[ ! -f "${ENV_FILE}" ]]; then
                 "NTFY_BASE_URL=https://ntfy.localhost" \
                 > "${ENV_FILE}"
             chmod 0600 "${ENV_FILE}"
+        )
+        echo "INFO: Generated new 0600 credentials at ${ENV_FILE}"
+    fi
+else
+    echo "INFO: Preserving existing ${ENV_FILE}"
+    if [[ ( ! -f "${PT_CNF}" || ! -f "${GF_DS}" ) && "${DRY_RUN}" -eq 0 ]]; then
+        db_pw="$(sed -n 's/^MARIADB_PASSWORD=//p' "${ENV_FILE}" | head -n 1)"
+        if [[ -z "${db_pw}" ]]; then
+            echo "ERROR: MARIADB_PASSWORD not found in ${ENV_FILE}" >&2
+            exit 1
+        fi
+    fi
+fi
 
+if [[ ! -f "${PT_CNF}" ]]; then
+    if [[ "${DRY_RUN}" -eq 1 ]]; then
+        echo "[dry-run] generate 0600 ${PT_CNF}"
+    else
+        (
+            umask 077
             printf '%s\n' \
                 "[client]" \
                 "host=127.0.0.1" \
@@ -123,17 +144,26 @@ if [[ ! -f "${ENV_FILE}" ]]; then
                 > "${PT_CNF}"
             chmod 0600 "${PT_CNF}"
         )
+        echo "INFO: Generated new 0600 credentials at ${PT_CNF}"
+    fi
+else
+    echo "INFO: Preserving existing ${PT_CNF}"
+fi
 
+if [[ ! -f "${GF_DS}" ]]; then
+    if [[ "${DRY_RUN}" -eq 1 ]]; then
+        echo "[dry-run] generate 0644 ${GF_DS}"
+    else
         # Grafana runs as subordinate container UID 472 inside rootless Podman;
         # keep file readable by container UID (home dir itself is 0700).
         sed "s|CHANGE_ME_STRONG_DB_PASSWORD|${db_pw}|g" \
             "${REPO_ROOT}/configs/grafana/datasources/mariadb.yaml.example" \
-            > "${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
-        chmod 0644 "${HOME}/.local/share/grafana/provisioning/datasources/mariadb.yaml"
-        echo "INFO: Generated new 0600 credentials at ${ENV_FILE} and ${PT_CNF}"
+            > "${GF_DS}"
+        chmod 0644 "${GF_DS}"
+        echo "INFO: Generated Grafana datasource at ${GF_DS}"
     fi
 else
-    echo "INFO: Preserving existing ${ENV_FILE}"
+    echo "INFO: Preserving existing ${GF_DS}"
 fi
 
 # 4. Install Quadlets, configs, telemetry, and sentinel
