@@ -62,7 +62,7 @@ unpriv_start="$(sysctl -n net.ipv4.ip_unprivileged_port_start 2>/dev/null || ech
 if [[ "${unpriv_start}" -gt 53 ]]; then
     echo "NOTE: Rootless AdGuard (:53) and Caddy (:80/:443) require unprivileged ports >= 53."
     echo "      Run once with sudo:"
-    echo "      printf 'net.ipv4.ip_unprivileged_port_start=53\\n' | sudo tee /etc/sysctl.d/99-homelab-ports.conf && sudo sysctl --system"
+    printf '%s\n' "      printf 'net.ipv4.ip_unprivileged_port_start=53\\n' | sudo tee /etc/sysctl.d/99-homelab-ports.conf && sudo sysctl --system"
 fi
 
 QUADLET_DIR="${HOME}/.config/containers/systemd"

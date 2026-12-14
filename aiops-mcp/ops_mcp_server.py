@@ -43,21 +43,20 @@ ENDPOINTS: tuple[tuple[str, str], ...] = (
     ("Ntfy Push Broker", "https://ntfy.localhost/v1/health"),
 )
 
-SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"Bearer\s+[A-Za-z0-9._\-]+"),
-    re.compile(r"(?i)(password|passwd|secret|token|api_key|authorization)\s*[:=]\s*(?:Bearer\s+)?\S+"),
+_KEY_SECRET_RE = re.compile(
+    r"(?i)(password|passwd|secret|token|api_key|authorization)\s*[:=]\s*(?:Bearer\s+)?\S+"
 )
+_BEARER_RE = re.compile(r"Bearer\s+[A-Za-z0-9._\-]+")
+SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (_KEY_SECRET_RE, _BEARER_RE)
 
 
 def redact_secrets(text: str) -> str:
     """Redact credentials, tokens, and authorization headers from output strings."""
-    cleaned = text
-    for pattern in SECRET_PATTERNS:
-        cleaned = pattern.sub(
-            lambda m: m.group(0).split("=")[0].split(":")[0] + "=[REDACTED]",
-            cleaned,
-        )
-    return cleaned
+    cleaned = _KEY_SECRET_RE.sub(
+        lambda m: m.group(0).split("=")[0].split(":")[0] + "=[REDACTED]",
+        text,
+    )
+    return _BEARER_RE.sub("Bearer [REDACTED]", cleaned)
 
 
 def run_cmd(cmd: list[str], *, timeout: float = 8.0) -> tuple[int, str, str]:
@@ -77,25 +76,30 @@ def run_cmd(cmd: list[str], *, timeout: float = 8.0) -> tuple[int, str, str]:
 
 def handle_homelab_status() -> dict[str, Any]:
     """Return active rootless Podman containers and core systemd user unit states."""
-    _, pod_out, _ = run_cmd(
+    rc_pod, pod_out, _ = run_cmd(
         ["podman", "ps", "--format", "{{.Names}}\t{{.Status}}\t{{.Image}}"],
     )
     containers = []
-    for line in pod_out.splitlines():
-        parts = line.split("\t")
-        if len(parts) >= 3:
-            containers.append({"name": parts[0], "status": parts[1], "image": parts[2]})
+    if rc_pod == 0:
+        for line in pod_out.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 3:
+                containers.append({"name": parts[0], "status": parts[1], "image": parts[2]})
 
     units: dict[str, str] = {}
     for unit in sorted(ALLOWED_UNITS):
         _, u_out, _ = run_cmd(["systemctl", "--user", "is-active", unit], timeout=3.0)
         units[unit] = u_out or "inactive"
 
-    usage = shutil.disk_usage(Path.home())
+    try:
+        usage = shutil.disk_usage(Path.home())
+        disk_free_gib = round(usage.free / (1024**3), 2)
+    except OSError:
+        disk_free_gib = 0.0
     return {
         "containers": containers,
         "systemd_user_units": units,
-        "disk_free_gib": round(usage.free / (1024**3), 2),
+        "disk_free_gib": disk_free_gib,
     }
 
 
